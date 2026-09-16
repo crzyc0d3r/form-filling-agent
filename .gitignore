@@ -1,0 +1,29 @@
+# secrets
+.env
+
+# generated PDFs (rebuild with: python samples/make_samples.py — needed before pytest too)
+samples/*.pdf
+output/
+*_completed.pdf
+*_completed.png
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# streamlit
+.streamlit/secrets.toml

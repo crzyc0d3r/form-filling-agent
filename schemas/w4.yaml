@@ -1,0 +1,54 @@
+# Form schema: W-4 (Employee's Withholding Certificate) -- the employee-completed steps.
+# See schemas/w9.yaml for the meaning of every option.
+form_type: w4
+title: "W-4 Employee's Withholding Certificate"
+context: "IRS Form W-4: an employee tells the employer how much federal income tax to withhold from pay."
+fields:
+  first_name:
+    description: "First name and middle initial (Step 1a)"
+    sources: ["first name and middle initial", "first name"]
+    derive: {from: ["full name", "name"], transform: all_but_last}
+    required: true
+  last_name:
+    description: "Last name (Step 1a)"
+    sources: ["last name", "surname", "family name"]
+    derive: {from: ["full name", "name"], transform: last_word}
+    required: true
+  address:
+    description: "Address (Step 1a)"
+    sources: ["street address", "address", "mailing address", "home address"]
+    required: true
+  city_state_zip:
+    description: "City or town, state, and ZIP code (Step 1a)"
+    sources: ["city, state, and zip code", "city state zip", "city/state/zip"]
+    compose: "{city}, {state} {zip}"
+    required: true
+  ssn:
+    description: "Social security number (Step 1b)"
+    sources: ["social security number", "ssn"]
+    required: true
+  single_or_married_filing_separately:
+    description: "Filing status: Single or Married filing separately (Step 1c checkbox)"
+    kind: checkbox
+    sources: ["filing status", "tax filing status"]
+    match_any: ["single", "separately"]
+  married_filing_jointly:
+    description: "Filing status: Married filing jointly or Qualifying surviving spouse (Step 1c checkbox)"
+    kind: checkbox
+    sources: ["filing status", "tax filing status"]
+    match_any: ["jointly", "surviving spouse"]
+  head_of_household:
+    description: "Filing status: Head of household (Step 1c checkbox)"
+    kind: checkbox
+    sources: ["filing status", "tax filing status"]
+    match_any: ["head of household"]
+  qualifying_children_amount:
+    description: "Multiply the number of qualifying children under age 17 by $2,000 (Step 3)"
+    derive: {from: ["qualifying children under 17", "qualifying children", "children under 17"], transform: multiply, by: 2000}
+  other_dependents_amount:
+    description: "Multiply the number of other dependents by $500 (Step 3)"
+    derive: {from: ["other dependents"], transform: multiply, by: 500}
+  date_signed:
+    description: "Date signed (Step 5 - Sign here)"
+    kind: date
+    default: today

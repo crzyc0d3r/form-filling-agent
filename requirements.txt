@@ -1,0 +1,14 @@
+# Core: the offline engine (deterministic pipeline, local backends).
+# pypdf 5.8 added the `flatten` argument to update_page_form_field_values,
+# which the local filler passes; older releases raise TypeError.
+pypdf>=5.8
+PyYAML>=6.0
+
+# Generating the sample documents and blank forms (samples/make_samples.py).
+reportlab>=4.0
+
+# Tests.
+pytest>=7
+
+# The cloud / agentic path (CrewAI agents, Datalab OCR + form filling, Streamlit UI)
+# is optional:  pip install -r requirements-real.txt

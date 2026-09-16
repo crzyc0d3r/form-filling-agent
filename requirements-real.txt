@@ -1,0 +1,11 @@
+# Optional stack for the cloud / agentic path. The offline engine needs none of this.
+-r requirements.txt
+
+# Three-agent orchestration (Flow, Agent, Task, BaseTool) and LLM access.
+crewai>=0.100
+
+# Datalab document conversion (OCR) and AI form filling.
+datalab-python-sdk>=0.1
+
+# UI.
+streamlit>=1.40

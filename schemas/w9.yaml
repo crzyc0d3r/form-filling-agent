@@ -1,0 +1,81 @@
+# Form schema: W-9 (Request for Taxpayer Identification Number and Certification)
+#
+# Every field has a `description` -- it is what the semantic field matcher (and the LLM
+# transformer agent) uses to locate the right box on the PDF, so phrase it the way the form
+# labels its fields. The other options drive the deterministic transformer:
+#   sources    labels in the source document that hold the value ("Full name: ...")
+#   compose    template built from other labels / keys when the combined label is missing
+#   derive     {from: <label(s) or key>, transform: <name>, ...} e.g. split an SSN
+#   default    literal, or "today" for date fields
+#   kind       text (default) | checkbox | date
+#   match_any  checkbox is ticked when the source value contains any of these strings
+form_type: w9
+title: "W-9 Request for Taxpayer Identification Number and Certification"
+context: "IRS Form W-9: a US person provides name, address and taxpayer identification number (SSN or EIN) to a requester."
+fields:
+  name:
+    description: "Name of entity/individual (Line 1)"
+    sources: ["full name", "name", "legal name", "taxpayer name", "name of entity/individual"]
+    required: true
+  business_name:
+    description: "Business name/disregarded entity name, if different from above (Line 2)"
+    sources: ["business name", "doing business as", "dba", "company name", "entity name"]
+  individual_sole_proprietor:
+    description: "Federal tax classification: Individual/sole proprietor (Line 3a checkbox)"
+    kind: checkbox
+    sources: ["federal tax classification", "tax classification", "entity type"]
+    match_any: ["individual", "sole proprietor"]
+  c_corporation:
+    description: "Federal tax classification: C corporation (Line 3a checkbox)"
+    kind: checkbox
+    sources: ["federal tax classification", "tax classification", "entity type"]
+    match_any: ["c corporation", "c-corp", "c corp"]
+  s_corporation:
+    description: "Federal tax classification: S corporation (Line 3a checkbox)"
+    kind: checkbox
+    sources: ["federal tax classification", "tax classification", "entity type"]
+    match_any: ["s corporation", "s-corp", "s corp"]
+  partnership:
+    description: "Federal tax classification: Partnership (Line 3a checkbox)"
+    kind: checkbox
+    sources: ["federal tax classification", "tax classification", "entity type"]
+    match_any: ["partnership"]
+  llc:
+    description: "Federal tax classification: LLC (Line 3a checkbox)"
+    kind: checkbox
+    sources: ["federal tax classification", "tax classification", "entity type"]
+    match_any: ["llc", "limited liability"]
+  exempt_payee_code:
+    description: "Exemptions: exempt payee code, if any (Line 4)"
+    sources: ["exempt payee code", "exemption code"]
+  address:
+    description: "Address (number, street, and apt. or suite no.) (Line 5)"
+    sources: ["street address", "address", "mailing address", "residence address", "home address"]
+    required: true
+  city_state_zip:
+    description: "City, state, and ZIP code (Line 6)"
+    sources: ["city, state, and zip code", "city state zip", "city/state/zip"]
+    compose: "{city}, {state} {zip}"
+    required: true
+  account_numbers:
+    description: "List account number(s) here, optional (Line 7)"
+    sources: ["account numbers", "account number", "account no"]
+  ssn_1:
+    description: "Social security number, first 3 digits (Part I - box 1)"
+    derive: {from: ["social security number", "ssn"], transform: ssn_part, part: 1}
+  ssn_2:
+    description: "Social security number, middle 2 digits (Part I - box 1)"
+    derive: {from: ["social security number", "ssn"], transform: ssn_part, part: 2}
+  ssn_3:
+    description: "Social security number, last 4 digits (Part I - box 1)"
+    derive: {from: ["social security number", "ssn"], transform: ssn_part, part: 3}
+  ein_1:
+    description: "Employer identification number, first 2 digits (Part I - box 2)"
+    derive: {from: ["employer identification number", "ein"], transform: regex, pattern: "^\\s*(\\d{2})", group: 1}
+  ein_2:
+    description: "Employer identification number, last 7 digits (Part I - box 2)"
+    derive: {from: ["employer identification number", "ein"], transform: regex, pattern: "\\d{2}\\s*-?\\s*(\\d{7})", group: 1}
+  date_signed:
+    description: "Date signed (Part II - Certification)"
+    kind: date
+    default: today
