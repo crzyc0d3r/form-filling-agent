@@ -1,4 +1,4 @@
-# form-filling-agent
+# Form-filling agent
 
 Point it at an identity document and a blank PDF form, and it fills the form: OCR/text
 conversion, schema-guided structuring, semantic field matching, completed PDF out.
@@ -56,34 +56,7 @@ cloud path, which makes the project testable and lets you diff the two.
 
 ## How the pieces fit together
 
-```mermaid
-flowchart TB
-    subgraph inputs [Inputs]
-        DOC[Source document<br/>ID / intake sheet]
-        FORM[Blank PDF form<br/>opaque field names]
-        SCHEMA[schemas/*.yaml<br/>key + description + hints]
-    end
-
-    DOC --> S2
-    SCHEMA --> S3
-    FORM --> S4
-
-    subgraph flow [initialize → extract → transform → fill → finalize]
-        S2["2 · extract_document_data<br/><i>Document Scanner</i>"] --> S3["3 · transform_to_form_data<br/><i>Form Data Transformer</i>"]
-        S3 --> S4["4 · fill_form<br/><i>Form Filler</i>"]
-    end
-
-    S2 -. local .-> C1[pypdf text]
-    S2 -. datalab .-> C2[OCR conversion]
-    S3 -. offline .-> T1[rule-based resolver]
-    S3 -. crewai .-> T2[LLM + pydantic validation]
-    S4 -. local .-> F1[tooltip matching + pypdf]
-    S4 -. datalab .-> F2[semantic field matching]
-
-    S2 --> MD[markdown text]
-    S3 --> FD["field data<br/>{key: value + description}"]
-    S4 --> OUT[Completed PDF<br/>+ filled / not-found report]
-```
+![Form-filling agent · Architecture and data flow](docs/architecture.svg)
 
 The three stages map one-to-one onto the three agents: the **Document Scanner** owns step 2,
 the **Form Data Transformer** owns step 3, the **Form Filler** owns step 4. Swapping engines
@@ -92,7 +65,7 @@ swaps *who decides*, never *what the stage is responsible for*.
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python samples/make_samples.py          # generate the demo document + blank forms
 
 # fill a taxpayer-identification form from the sample ID sheet
@@ -142,7 +115,7 @@ once after cloning — the tests use those same files as fixtures.
 ### Enabling the cloud / agentic path
 
 ```bash
-pip install -r requirements-real.txt
+python -m pip install -r requirements-real.txt
 cp .env.example .env     # then fill in the keys
 python -m form_filling_agent -d ... -f ... -s ... --mode crewai --backend datalab
 ```
